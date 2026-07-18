@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MoodBooster Ground — Master Project Tracker</title>
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F0E8;
+    --sidebar:#28140A;
+    --sidebar-hover:#3A2013;
+    --sidebar-active:#46281A;
+    --sidebar-text:#D8C9BE;
+    --sidebar-text-dim:#A89583;
+    --accent:#73050A;
+    --accent-dark:#5A0408;
+    --accent-soft:#F1DBDA;
+    --card:#FAF6F1;
+    --border:#E4DCD3;
+    --text:#0F0A05;
+    --text-muted:#7B726C;
+    --success:#3E8A5B;
+    --success-bg:#E1F1E4;
+    --warning:#C98A2E;
+    --warning-bg:#FBEACB;
+    --danger:#73050A;
+    --danger-bg:#F1DBDA;
+    --blue:#4C6FBE;
+    --blue-bg:#E4E9F8;
+    --purple:#8763B8;
+    --purple-bg:#EBE3F5;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(30,25,15,0.04),0 6px 20px rgba(30,25,15,0.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,.serif{font-family:'Fraunces',serif;}
+  a{text-decoration:none;color:inherit;display:flex;width:100%;}
+  .app{display:flex;min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{width:258px;flex-shrink:0;background:var(--sidebar);display:flex;flex-direction:column;padding:22px 16px;}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px 8px;}
+  .brand-sub{color:var(--sidebar-text-dim);font-size:11.5px;margin-top:2px;}
+  .nav-group{margin-top:14px;}
+  .nav-label{font-size:10.5px;letter-spacing:.08em;color:var(--sidebar-text-dim);text-transform:uppercase;padding:0 10px;margin-bottom:6px;font-weight:600;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--sidebar-text);font-size:13.5px;font-weight:500;margin-bottom:2px;cursor:pointer;width:100%;}
+  .nav-item .ico{width:17px;text-align:center;font-size:14px;opacity:.9;}
+  .nav-item:hover{background:var(--sidebar-hover);color:#fff;}
+  .nav-item.active{background:var(--sidebar-active);color:#fff;box-shadow:inset 3px 0 0 var(--accent);}
+  .nav-item.active .ico{color:var(--accent);}
+  .sidebar-footer{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 4px;border-top:1px solid rgba(255,255,255,0.06);padding-top:16px;}
+  .avatar-sm{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12.5px;flex-shrink:0;}
+  .sidebar-footer .name{color:#fff;font-size:13px;font-weight:600;}
+  .sidebar-footer .role{color:var(--sidebar-text-dim);font-size:11px;}
+  .sidebar-footer .logout{margin-left:auto;color:var(--sidebar-text-dim);font-size:15px;cursor:pointer;padding:4px;}
+  .sidebar-footer .logout:hover{color:#fff;}
+
+  /* Main */
+  .main{flex:1;min-width:0;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:var(--card);border-bottom:1px solid var(--border);}
+  .breadcrumb{font-size:13.5px;color:var(--text-muted);}
+  .breadcrumb b{color:var(--text);font-weight:600;}
+  .topbar-right{display:flex;align-items:center;gap:18px;}
+  .topbar-date{font-size:13px;color:var(--text-muted);}
+  .icon-btn{position:relative;font-size:16px;color:var(--text-muted);cursor:pointer;border:none;background:transparent;padding:4px;}
+  .icon-btn .dot{position:absolute;top:-2px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:1.5px solid var(--card);}
+  .avatar-top{width:32px;height:32px;border-radius:50%;background:var(--accent-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;cursor:pointer;}
+
+  .content{padding:28px 32px 60px;}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:14px;}
+  .page-head h1{font-size:26px;margin:0 0 6px;font-weight:600;}
+  .page-head p{margin:0;color:var(--text-muted);font-size:13.5px;}
+  
+  .btn{border:none;border-radius:8px;font-size:12.5px;font-weight:600;padding:9px 15px;cursor:pointer;}
+  .btn-primary{background:var(--accent);color:#fff;}
+
+  .grid{display:grid;gap:16px;}
+  .stat-row{grid-template-columns:repeat(4,1fr);margin-bottom:20px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+  .stat-card{display:flex;align-items:center;gap:14px;padding:18px 20px;}
+  .stat-num{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;font-family:'Fraunces',serif;flex-shrink:0;}
+  .stat-text{font-size:13.5px;font-weight:600;line-height:1.3;}
+  .bg-accent{background:var(--accent-soft);color:var(--accent-dark);}
+  .bg-blue{background:var(--blue-bg);color:var(--blue);}
+  .bg-success{background:var(--success-bg);color:var(--success);}
+  .bg-danger{background:var(--danger-bg);color:var(--danger);}
+
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .search{
+    flex:1;min-width:220px;background:var(--card);border:1px solid var(--border);border-radius:9px;
+    padding:9px 14px;font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:8px;
+  }
+  .search input{border:none;outline:none;background:transparent;font-size:13px;font-family:'Inter',sans-serif;color:var(--text);width:100%;}
+  .filter-select {
+    background:var(--card);border:1px solid var(--border);border-radius:9px;
+    padding:9px 14px;font-size:13px;color:var(--text);font-family:'Inter',sans-serif;
+    outline:none;cursor:pointer;box-shadow:var(--shadow);
+  }
+
+  /* Perbaikan Gaya Desain Form Modul New Task */
+  .form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:4px;}
+  .form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+  .form-row label{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.04em;}
+  .form-row input, .form-row select{
+    width:100%;
+    padding:11px 14px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:13px;
+    outline:none;
+    background:#fff;
+    font-family:inherit;
+    color:var(--text);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,0.02);
+    transition:border-color 0.15s;
+  }
+  .form-row input:focus, .form-row select:focus{border-color:var(--accent);}
+
+  .table-card{padding:0;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);
+    font-weight:700;padding:13px 16px;border-bottom:1px solid var(--border);background:#FAF8F3;white-space:nowrap;
+  }
+  tbody td{padding:14px 16px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;white-space:nowrap;}
+  tbody tr{cursor:pointer;transition:background .1s;}
+  tbody tr:hover{background:#FBF9F4;}
+  tbody tr:last-child td{border-bottom:none;}
+  .proj-id{color:var(--text-muted);font-weight:600;font-size:12px;}
+  .task-name{font-weight:600;}
+  .task-dept{font-size:11.5px;color:var(--text-muted);margin-top:1px;}
+  .pic-cell{display:flex;align-items:center;gap:8px;}
+  .pic-avatar{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .badge-approved{background:var(--success-bg);color:var(--success);}
+  .badge-review{background:var(--warning-bg);color:var(--warning);}
+  .badge-overdue{background:var(--danger-bg);color:var(--danger);}
+  .badge-draft{background:#EDEBE3;color:var(--text-muted);}
+  .badge-progress{background:var(--blue-bg);color:var(--blue);}
+
+  .priority-dot{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;}
+  .dot{width:7px;height:7px;border-radius:50%;}
+  .dot-high{background:var(--danger);}
+  .dot-med{background:var(--warning);}
+  .dot-low{background:var(--success);}
+
+  .progress-wrap{display:flex;align-items:center;gap:8px;}
+  .progress-bar{width:70px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:4px;}
+  .progress-pct{font-size:11.5px;color:var(--text-muted);font-weight:600;width:30px;}
+
+  .remaining{font-weight:600;font-size:12.5px;}
+  .remaining.late{color:var(--danger);}
+  .remaining.soon{color:var(--warning);}
+  .attach-icon{color:var(--text-muted);font-size:13px;}
+
+  /* Detail drawer */
+  .overlay{position:fixed;inset:0;background:rgba(20,18,12,0.35);display:none;z-index:40;}
+  .overlay.open{display:block;}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:420px;background:var(--card);z-index:50;
+    box-shadow:-8px 0 30px rgba(0,0,0,0.12);transform:translateX(100%);transition:transform .25s ease;
+    display:flex;flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{padding:22px 24px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;}
+  .drawer-head h2{font-size:19px;margin:0 0 6px;font-weight:600;}
+  .drawer-close{cursor:pointer;color:var(--text-muted);font-size:18px;}
+  .drawer-body{padding:20px 24px;overflow-y:auto;flex:1;}
+  .drawer-section{margin-bottom:20px;}
+  .drawer-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-weight:700;margin-bottom:6px;}
+  .drawer-value{font-size:13.5px;line-height:1.5;}
+  .drawer-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .comment{padding:10px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+  .comment b{font-size:12.5px;}
+  .comment .ctime{color:var(--text-muted);font-size:11px;margin-top:2px;}
+  .activity-line{font-size:12px;color:var(--text-muted);padding:6px 0;border-left:2px solid var(--border);padding-left:12px;margin-left:3px;}
+  .empty-state{font-size:13px;color:var(--text-muted);text-align:center;padding:30px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/logo-light.png" alt="Moodbooster Ground" style="height:34px;width:auto;" />
+      <div class="brand-sub" style="margin-left:2px;">Back Office</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <a class="nav-item" href="owner-dashboard.html"><span class="ico">▦</span>Owner Dashboard</a>
+      <a class="nav-item active" href="project-tracker.html"><span class="ico">▤</span>Project Tracker</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Departments</div>
+      <a class="nav-item" href="marketing.html"><span class="ico">◆</span>Marketing</a>
+      <a class="nav-item" href="finance.html"><span class="ico">●</span>Finance</a>
+      <a class="nav-item" href="gm.html"><span class="ico">▲</span>General Manager</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Management</div>
+      <a class="nav-item" href="weekly-reports.html"><span class="ico">▥</span>Weekly Reports</a>
+      <a class="nav-item" href="notifications.html"><span class="ico">◔</span>Notifications</a>
+      <a class="nav-item" href="calendar.html"><span class="ico">▦</span>Calendar</a>
+      <a class="nav-item" href="settings.html"><span class="ico">⚙</span>Settings</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="avatar-sm">-</div>
+      <div>
+        <div class="name">Loading...</div>
+        <div class="role">...</div>
+      </div>
+      <div class="logout" title="Logout">⇥</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">MoodBooster Ground &nbsp;›&nbsp; <b>Project Tracker</b></div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="current-date">-</div>
+        <button class="icon-btn" id="btn-notif" title="Notifications">🔔<span class="dot"></span></button>
+        <button class="icon-btn" id="btn-help" title="Help Center">?</button>
+        <div class="avatar-top" id="btn-profile" title="User Profile">-</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Master Project Tracker</h1>
+          <p>Centralized tasks across every department. Click a row for full detail.</p>
+        </div>
+        <button class="btn btn-primary" onclick="toggleNewTaskPanel()">+ New Task</button>
+      </div>
+
+      <!-- Live KPI Cards -->
+      <div class="grid stat-row">
+        <div class="card stat-card"><div class="stat-num bg-blue" id="kpi-active">0</div><div class="stat-text">Total Active<br>Tasks</div></div>
+        <div class="card stat-card"><div class="stat-num bg-success" id="kpi-completed">0</div><div class="stat-text">Completed<br>Tasks</div></div>
+        <div class="card stat-card"><div class="stat-num bg-accent" id="kpi-progress">0</div><div class="stat-text">In Progress</div></div>
+        <div class="card stat-card"><div class="stat-num bg-danger" id="kpi-overdue">0</div><div class="stat-text">Overdue</div></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search">🔍 <input id="search-input" placeholder="Search project, task, or PIC…" /></div>
+        <select class="filter-select" id="filter-dept">
+          <option value="all">All Departments</option>
+          <option value="general_manager">General Manager</option>
+          <option value="marketing">Marketing</option>
+          <option value="finance">Finance</option>
+        </select>
+        <select class="filter-select" id="filter-status">
+          <option value="all">All Status</option>
+          <option value="Not Started">Not Started</option>
+          <option value="In Progress">In Progress</option>
+          <option value="In Review">In Review</option>
+          <option value="Completed">Completed</option>
+          <option value="Draft">Draft</option>
+        </select>
+        <select class="filter-select" id="filter-priority">
+          <option value="all">All Priority</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+
+      <!-- Pembaruan Desain Form New Task Card yang Lebih Bersih & Profesional -->
+      <div class="card" id="newTaskPanel" style="display:none; margin-bottom:24px; padding:24px; border:1px solid var(--border);">
+        <div style="margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+          <h3 style="margin:0; font-size:16px; color:var(--text);">Create New Operational Task</h3>
+        </div>
+        
+        <div class="form-grid2">
+          <div class="form-row">
+            <label>Task Name</label>
+            <input id="ntName" placeholder="e.g. Deep clean espresso machine"/>
+          </div>
+          <div class="form-row">
+            <label>Department</label>
+            <select id="ntDept" onchange="loadNewTaskPicOptions()">
+              <option value="general_manager">General Manager</option>
+              <option value="finance">Finance</option>
+              <option value="marketing">Marketing</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid2">
+          <div class="form-row">
+            <label>PIC Staff</label>
+            <select id="ntPic"><option value="">Loading staff...</option></select>
+          </div>
+          <div class="form-row">
+            <label>Deadline</label>
+            <input id="ntDeadline" type="date"/>
+          </div>
+        </div>
+
+        <div class="form-grid2">
+          <div class="form-row">
+            <label>Priority Level</label>
+            <select id="ntPriority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div class="form-row" style="justify-content: flex-end; flex-direction: row; gap:10px; align-items: flex-end; margin-bottom:16px;">
+            <button class="btn" style="background:#EDEBE3; color:var(--text-muted); padding:11px 20px;" onclick="toggleNewTaskPanel()">Cancel</button>
+            <button class="btn btn-primary" style="padding:11px 24px;" onclick="createNewTask()">Assign Task</button>
+          </div>
+        </div>
+        
+        <div id="ntError" style="color:#C6564B; font-size:12.5px; margin-top:4px; display:none; font-weight:600;"></div>
+      </div>
+
+      <div class="card table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Project ID</th>
+              <th>Task</th>
+              <th>PIC</th>
+              <th>Deadline</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Progress</th>
+              <th>Remaining</th>
+              <th>Approval</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="taskTable">
+            <tr><td colspan="10" class="empty-state">Loading backend tasks repository...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Drawer Detail Overlay Component -->
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <h2 id="dTitle">-</h2>
+      <span class="badge badge-progress" id="dDept">-</span>
+    </div>
+    <div class="drawer-close" onclick="closeDrawer()">✕</div>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-section">
+      <div class="drawer-label">Description</div>
+      <div class="drawer-value" id="dDesc">—</div>
+    </div>
+    <div class="drawer-section drawer-grid">
+      <div><div class="drawer-label">PIC</div><div class="drawer-value" id="dPic">—</div></div>
+      <div><div class="drawer-label">Priority</div><div class="drawer-value" id="dPriority">—</div></div>
+      <div><div class="drawer-label">Start Date</div><div class="drawer-value" id="dStart">—</div></div>
+      <div><div class="drawer-label">Deadline</div><div class="drawer-value" id="dDeadline">—</div></div>
+      <div><div class="drawer-label">Status</div>
+        <select id="dStatusInput" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;">
+          <option value="Not Started">Not Started</option>
+          <option value="In Progress">In Progress</option>
+          <option value="In Review">In Review</option>
+          <option value="Completed">Completed</option>
+          <option value="Draft">Draft</option>
+        </select>
+      </div>
+      <div><div class="drawer-label">Progress (%)</div><input id="dProgressInput" type="number" min="0" max="100" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;"/></div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">Attachment / Report</div>
+      <div class="drawer-value" id="dAttach">—</div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">Notes</div>
+      <textarea id="dNotesInput" rows="3" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'Inter',sans-serif;background:#fff;"></textarea>
+    </div>
+    <div id="dSaveError" style="color:#C6564B;font-size:12.5px;margin-bottom:4px;display:none;"></div>
+    <div style="display:flex;gap:8px;margin-bottom:20px;">
+      <button class="btn" style="flex:1;background:var(--accent);color:#fff;" onclick="saveTaskEdits()">Save Changes</button>
+      <button class="btn" style="background:var(--card);color:var(--danger);border:1px solid var(--danger-bg);" onclick="deleteTask()">Delete</button>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">Comments</div>
+      <div id="dComments"></div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-label">Activity History</div>
+      <div id="dActivity"></div>
+    </div>
+  </div>
+</div>
+
+<script src="_api.js"></script>
+<script>
+if (typeof requirePageAccess === 'function') requirePageAccess('tracker');
+if (typeof applySidebarAccess === 'function') applySidebarAccess();
+
+let allTasks = []; 
+const priorityDot = {High:'dot-high', Medium:'dot-med', Low:'dot-low'};
+const statusBadge = {'In Progress':'badge-progress','In Review':'badge-review','Draft':'badge-draft','Completed':'badge-approved','Not Started':'badge-draft'};
+const approvalBadge = {'Approved':'badge-approved','In Review':'badge-review','Draft':'badge-draft','—':'badge-draft'};
+
+const today = new Date();
+document.getElementById('current-date').textContent = today.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+document.getElementById('btn-notif').addEventListener('click', () => { window.location.href = 'notifications.html'; });
+document.getElementById('btn-help').addEventListener('click', () => { alert('MoodBooster Support Tracker: hubungi group operasional jika ada kendala data.'); });
+document.getElementById('btn-profile').addEventListener('click', () => { window.location.href = 'settings.html'; });
+
+document.getElementById('search-input').addEventListener('input', renderTasks);
+document.getElementById('filter-dept').addEventListener('change', renderTasks);
+document.getElementById('filter-status').addEventListener('change', renderTasks);
+document.getElementById('filter-priority').addEventListener('change', renderTasks);
+
+function toggleNewTaskPanel() {
+  const panel = document.getElementById('newTaskPanel');
+  if(panel.style.display === 'none') {
+    panel.style.display = 'block';
+    panel.scrollIntoView({behavior:'smooth'});
+    loadNewTaskPicOptions();
+  } else {
+    panel.style.display = 'none';
+  }
+}
+
+(function(){
+  if (typeof getUser === 'function') {
+    const u = getUser();
+    if (u) {
+      document.querySelectorAll('.avatar-sm, .avatar-top').forEach(el => el.textContent = u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase());
+      const nameEl = document.querySelector('.sidebar-footer .name');
+      const roleEl = document.querySelector('.sidebar-footer .role');
+      if (nameEl) nameEl.textContent = u.name;
+      if (roleEl) roleEl.textContent = ({owner:'Administrator', general_manager:'General Manager', finance:'Finance', marketing:'Marketing'})[u.role] || u.role;
+    }
+  }
+  document.querySelector('.sidebar-footer .logout')?.addEventListener('click', () => {
+    if (typeof logout === 'function') logout();
+  });
+})();
+
+function labelDept(d){
+  return ({general_manager:'General Manager', finance:'Finance', marketing:'Marketing'})[d] || d;
+}
+
+async function loadTasks(){
+  if (typeof apiFetch !== 'function') return;
+  try {
+    const res = await apiFetch('/tasks');
+    const rawTasks = res.tasks || [];
+    
+    allTasks = rawTasks.map(t => {
+      let remainingText = '—';
+      let rState = 'ok';
+      if (t.deadline) {
+        const diffTime = new Date(t.deadline) - new Date();
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (t.status === 'Completed') {
+          remainingText = 'Completed';
+        } else if (diffDays < 0) {
+          remainingText = 'Overdue';
+          rState = 'late';
+        } else if (diffDays <= 2) {
+          remainingText = `${diffDays} days`;
+          rState = 'soon';
+        } else {
+          remainingText = `${diffDays} days`;
+        }
+      }
+
+      return {
+        id: t.project_id || 'PRJ-' + String(t.id).padStart(3, '0'),
+        _dbId: t.id,
+        name: t.name || 'Untitled Task',
+        dept: labelDept(t.department),
+        rawDept: t.department,
+        desc: t.description || 'No description provided.',
+        pic: t.pic_name || '—',
+        start: t.start_date || '—',
+        deadline: t.deadline || '—',
+        priority: t.priority || 'Medium',
+        status: t.status || 'Not Started',
+        progress: t.progress || 0,
+        approval: t.approval_status || '—',
+        attach: t.attachment_path || '—',
+        notes: t.notes || '',
+        remaining: remainingText,
+        remainingState: rState,
+        comments: t.comments || [],
+        activity: t.activity_log ? JSON.parse(t.activity_log) : ['Dibuat system database']
+      };
+    });
+
+    updateKpiCards();
+    renderTasks();
+  } catch (err) {
+    console.error('Gagal mengambil tasks database:', err);
+    document.getElementById('taskTable').innerHTML = `<tr><td colspan="10" class="empty-state" style="color:var(--danger)">Failed to synchronize from repository: ${err.message}</td></tr>`;
+  }
+}
+
+function updateKpiCards() {
+  document.getElementById('kpi-active').textContent = allTasks.filter(t => t.status !== 'Completed').length;
+  document.getElementById('kpi-completed').textContent = allTasks.filter(t => t.status === 'Completed').length;
+  document.getElementById('kpi-progress').textContent = allTasks.filter(t => t.status === 'In Progress').length;
+  document.getElementById('kpi-overdue').textContent = allTasks.filter(t => t.remainingState === 'late').length;
+}
+
+function renderTasks(){
+  const tbody = document.getElementById('taskTable');
+  tbody.innerHTML = '';
+
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const fDept = document.getElementById('filter-dept').value;
+  const fStatus = document.getElementById('filter-status').value;
+  const fPriority = document.getElementById('filter-priority').value;
+
+  const filtered = allTasks.filter(t => {
+    const matchSearch = t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || t.pic.toLowerCase().includes(q);
+    const matchDept = fDept === 'all' || t.rawDept === fDept;
+    const matchStatus = fStatus === 'all' || t.status === fStatus;
+    const matchPriority = fPriority === 'all' || t.priority === fPriority;
+    return matchSearch && matchDept && matchStatus && matchPriority;
+  });
+
+  if(filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No matching tasks found.</td></tr>`;
+    return;
+  }
+
+  filtered.forEach((t) => {
+    const globalIdx = allTasks.findIndex(x => x._dbId === t._dbId);
+    const initials = (t.pic || '—').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const tr = document.createElement('tr');
+    tr.onclick = () => openDrawer(globalIdx);
+    tr.innerHTML = `
+      <td class="proj-id">${t.id}</td>
+      <td><div class="task-name">${t.name}</div><div class="task-dept">${t.dept}</div></td>
+      <td><div class="pic-cell"><div class="pic-avatar">${initials}</div>${t.pic}</div></td>
+      <td>${t.deadline}</td>
+      <td><span class="priority-dot"><span class="dot ${priorityDot[t.priority] || ''}"></span>${t.priority}</span></td>
+      <td><span class="badge ${statusBadge[t.status] || 'badge-draft'}">${t.status}</span></td>
+      <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:${t.progress}%"></div></div><span class="progress-pct">${t.progress}%</span></div></td>
+      <td><span class="remaining ${t.remainingState==='late'?'late':t.remainingState==='soon'?'soon':''}">${t.remaining}</span></td>
+      <td><span class="badge ${approvalBadge[t.approval] || 'badge-draft'}">${t.approval}</span></td>
+      <td class="attach-icon">${t.attach!=='—' ? '📎' : ''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function openDrawer(idx){
+  const t = allTasks[idx];
+  window._currentTaskIdx = idx;
+  document.getElementById('dTitle').textContent = t.name;
+  document.getElementById('dDept').textContent = t.dept + ' · ' + t.id;
+  document.getElementById('dDesc').textContent = t.desc;
+  document.getElementById('dPic').textContent = t.pic;
+  document.getElementById('dPriority').textContent = t.priority;
+  document.getElementById('dStart').textContent = t.start;
+  document.getElementById('dDeadline').textContent = t.deadline;
+  document.getElementById('dStatusInput').value = t.status;
+  document.getElementById('dProgressInput').value = t.progress;
+  document.getElementById('dAttach').textContent = t.attach;
+  document.getElementById('dNotesInput').value = t.notes || '';
+  
+  document.getElementById('dComments').innerHTML = t.comments.length
+    ? t.comments.map(c => `<div class="comment"><b>${c.who || 'Staff'}</b> — ${c.text}<div class="ctime">${c.time || ''}</div></div>`).join('')
+    : '<div class="comment" style="color:var(--text-muted)">No comments yet.</div>';
+    
+  document.getElementById('dActivity').innerHTML = t.activity.map(a => `<div class="activity-line">${a}</div>`).join('');
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('dSaveError').style.display = 'none';
+}
+
+async function saveTaskEdits(){
+  const t = allTasks[window._currentTaskIdx];
+  const errBox = document.getElementById('dSaveError');
+  errBox.style.display = 'none';
+  
+  try {
+    await apiFetch('/tasks/' + t._dbId, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        status: document.getElementById('dStatusInput').value,
+        progress: parseInt(document.getElementById('dProgressInput').value || '0', 10),
+        notes: document.getElementById('dNotesInput').value
+      })
+    });
+    await loadTasks();
+    closeDrawer();
+  } catch (err) { 
+    errBox.textContent = err.message; 
+    errBox.style.display = 'block'; 
+  }
+}
+
+async function deleteTask(){
+  const t = allTasks[window._currentTaskIdx];
+  if (!confirm('Hapus task "' + t.name + '"? Tindakan ini tidak bisa dibatalkan.')) return;
+  try {
+    await apiFetch('/tasks/' + t._dbId, { method: 'DELETE' });
+    await loadTasks();
+    closeDrawer();
+  } catch (err) { 
+    alert('Gagal menghapus task dari repositori: ' + err.message); 
+  }
+}
+
+async function loadNewTaskPicOptions(){
+  const dept = document.getElementById('ntDept').value;
+  const sel = document.getElementById('ntPic');
+  sel.innerHTML = '<option value="">Loading staff...</option>';
+  try {
+    const res = await apiFetch('/users/department/' + dept);
+    const userArray = res.users || [];
+    sel.innerHTML = userArray.map(u => `<option value="${u.id}">${u.name}</option>`).join('') || '<option value="">No staff registered</option>';
+  } catch (err) { 
+    sel.innerHTML = '<option value="">Failed loading staff options</option>'; 
+  }
+}
+
+async function createNewTask(){
+  const name = document.getElementById('ntName').value.trim();
+  const department = document.getElementById('ntDept').value;
+  const pic_id = document.getElementById('ntPic').value;
+  const deadline = document.getElementById('ntDeadline').value;
+  const priority = document.getElementById('ntPriority').value;
+  const errBox = document.getElementById('ntError');
+  errBox.style.display = 'none';
+
+  if (!name) { errBox.textContent = 'Nama task wajib diisi.'; errBox.style.display='block'; return; }
+
+  try {
+    const project_id = 'PRJ-' + Date.now().toString().slice(-6);
+    await apiFetch('/tasks', {
+      method: 'POST',
+      body: JSON.stringify({ project_id, department, name, pic_id: pic_id || null, deadline, priority })
+    });
+    document.getElementById('newTaskPanel').style.display = 'none';
+    document.getElementById('ntName').value = '';
+    await loadTasks();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.style.display = 'block';
+  }
+}
+
+loadTasks();
+</script>
+</body>
+</html>

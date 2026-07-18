@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MoodBooster Ground — Sign In</title>
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F0E8; --sidebar:#28140A; --accent:#73050A; --accent-dark:#5A0408; --accent-soft:#F1DBDA;
+  --card:#FAF6F1; --border:#E4DCD3; --text:#0F0A05; --text-muted:#7B726C;
+  --success:#3E8A5B; --success-bg:#E1F1E4; --blue:#4C6FBE; --blue-bg:#E4E9F8;
+  --purple:#8763B8; --purple-bg:#EBE3F5; --warning:#C98A2E; --warning-bg:#FBEACB;
+  --radius:14px; --shadow:0 1px 2px rgba(30,25,15,0.04),0 6px 20px rgba(30,25,15,0.05);
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+h1,h2,.serif{font-family:'Fraunces',serif;}
+.auth-wrap{display:flex;min-height:100vh;}
+.auth-side{
+  width:42%;background:var(--sidebar);color:#fff;display:flex;flex-direction:column;
+  justify-content:space-between;padding:48px 44px;position:relative;overflow:hidden;
+}
+.auth-side::after{content:'';position:absolute;right:-80px;bottom:-80px;width:280px;height:280px;border-radius:50%;background:rgba(193,112,62,0.18);}
+.brand-lg{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.brand-icon-lg{width:44px;height:44px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.brand-name-lg{font-weight:600;font-size:17px;}
+.brand-sub-lg{color:#9FAE9D;font-size:12.5px;margin-top:2px;}
+.auth-quote{font-family:'Fraunces',serif;font-size:26px;line-height:1.4;font-weight:500;position:relative;z-index:1;max-width:380px;}
+.auth-quote span{color:var(--accent);}
+.auth-foot{font-size:12px;color:#8CA08A;position:relative;z-index:1;}
+.auth-main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;}
+.auth-card{width:100%;max-width:400px;}
+.auth-card h1{font-size:26px;margin:0 0 8px;font-weight:600;}
+.auth-card p.sub{color:var(--text-muted);font-size:13.5px;margin:0 0 28px;}
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+.form-row input, .form-row select{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:9px;font-size:13.5px;font-family:'Inter',sans-serif;color:var(--text);background:#FAF8F3;}
+.form-row input:focus, .form-row select:focus{outline:none;border-color:var(--accent);background:#fff;}
+.btn{border:none;border-radius:9px;font-size:13.5px;font-weight:600;padding:12px 15px;cursor:pointer;width:100%;}
+.btn-primary{background:var(--accent);color:#fff;}
+.auth-alt{text-align:center;font-size:13px;color:var(--text-muted);margin-top:20px;}
+.auth-alt a{color:var(--accent-dark);font-weight:600;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.role-card{border:1.5px solid var(--border);border-radius:11px;padding:13px 14px;cursor:pointer;background:#FAF8F3;}
+.role-card.selected{border-color:var(--accent);background:var(--accent-soft);}
+.role-card .rtitle{font-size:13px;font-weight:700;margin-bottom:3px;}
+.role-card .rdesc{font-size:11px;color:var(--text-muted);line-height:1.3;}
+.role-card.owner .rtitle{color:var(--purple);}
+.role-card.gm .rtitle{color:var(--blue);}
+.role-card.finance .rtitle{color:var(--success);}
+.role-card.marketing .rtitle{color:var(--accent-dark);}
+</style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div class="brand-lg">
+      <img src="assets/logo-light.png" alt="Moodbooster Ground" style="height:46px;width:auto;" />
+      <div class="brand-sub-lg" style="margin-left:4px;">Back Office</div>
+    </div>
+    <div class="auth-quote">Every report, every task, every decision — <span>in one place.</span></div>
+    <div class="auth-foot">© 2026 MoodBooster Ground. Internal system.</div>
+  </div>
+  <div class="auth-main">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to your MoodBooster Ground account.</p>
+      <div class="form-row"><label>Email</label><input id="loginEmail" placeholder="name@moodboosterground.com"/></div>
+      <div class="form-row"><label>Password</label><input id="loginPassword" type="password" placeholder="••••••••"/></div>
+      <div id="loginError" style="color:#C6564B;font-size:12.5px;margin-bottom:12px;display:none;"></div>
+      <button class="btn btn-primary" id="loginBtn">Sign In</button>
+      <div class="auth-alt">Don't have an account yet? <a href="register.html">Create one</a></div>
+    </div>
+  </div>
+</div>
+<script src="_api.js"></script>
+<script>
+const ROLE_HOME = {
+  owner: 'owner-dashboard.html',
+  general_manager: 'gm.html',
+  finance: 'finance.html',
+  marketing: 'marketing.html'
+};
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errorBox = document.getElementById('loginError');
+  errorBox.style.display = 'none';
+
+  if (!email || !password) {
+    errorBox.textContent = 'Email dan password wajib diisi.';
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  try {
+    const data = await apiFetch('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    saveToken(data.token);
+    saveUser(data.user);
+    window.location.href = ROLE_HOME[data.user.role] || 'owner-dashboard.html';
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.style.display = 'block';
+  }
+});
+</script>
+
+</body>
+</html>

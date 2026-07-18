@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MoodBooster Ground — Owner Dashboard</title>
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#F7F0E8;
+    --sidebar:#28140A;
+    --sidebar-hover:#3A2013;
+    --sidebar-active:#46281A;
+    --sidebar-text:#D8C9BE;
+    --sidebar-text-dim:#A89583;
+    --accent:#73050A;
+    --accent-dark:#5A0408;
+    --accent-soft:#F1DBDA;
+    --card:#FAF6F1;
+    --border:#E4DCD3;
+    --text:#0F0A05;
+    --text-muted:#7B726C;
+    --success:#3E8A5B;
+    --success-bg:#E1F1E4;
+    --warning:#C98A2E;
+    --warning-bg:#FBEACB;
+    --danger:#73050A;
+    --danger-bg:#F1DBDA;
+    --blue:#4C6FBE;
+    --blue-bg:#E4E9F8;
+    --purple:#8763B8;
+    --purple-bg:#EBE3F5;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(30,25,15,0.04),0 6px 20px rgba(30,25,15,0.05);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:'Fraunces',serif;}
+  a{text-decoration:none;color:inherit;display:flex;width:100%;}
+  .app{display:flex;min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{
+    width:258px;flex-shrink:0;background:var(--sidebar);
+    display:flex;flex-direction:column;padding:22px 16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px 8px;}
+  .brand-sub{color:var(--sidebar-text-dim);font-size:11.5px;margin-top:2px;}
+
+  .nav-group{margin-top:14px;}
+  .nav-label{
+    font-size:10.5px;letter-spacing:.08em;color:var(--sidebar-text-dim);
+    text-transform:uppercase;padding:0 10px;margin-bottom:6px;font-weight:600;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;
+    color:var(--sidebar-text);font-size:13.5px;font-weight:500;margin-bottom:2px;cursor:pointer;
+    width:100%;
+  }
+  .nav-item .ico{width:17px;text-align:center;font-size:14px;opacity:.9;}
+  .nav-item:hover{background:var(--sidebar-hover);color:#fff;}
+  .nav-item.active{background:var(--sidebar-active);color:#fff;box-shadow:inset 3px 0 0 var(--accent);}
+  .nav-item.active .ico{color:var(--accent);}
+
+  .sidebar-footer{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 4px;border-top:1px solid rgba(255,255,255,0.06);padding-top:16px;}
+  .avatar-sm{
+    width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12.5px;flex-shrink:0;
+  }
+  .sidebar-footer .name{color:#fff;font-size:13px;font-weight:600;}
+  .sidebar-footer .role{color:var(--sidebar-text-dim);font-size:11px;}
+  .sidebar-footer .logout{margin-left:auto;color:var(--sidebar-text-dim);font-size:15px;cursor:pointer;padding:4px;}
+  .sidebar-footer .logout:hover{color:#fff;}
+
+  /* Main */
+  .main{flex:1;min-width:0;}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 32px;background:var(--card);border-bottom:1px solid var(--border);
+  }
+  .breadcrumb{font-size:13.5px;color:var(--text-muted);}
+  .breadcrumb b{color:var(--text);font-weight:600;}
+  .topbar-right{display:flex;align-items:center;gap:18px;}
+  .topbar-date{font-size:13px;color:var(--text-muted);}
+  .icon-btn{position:relative;font-size:16px;color:var(--text-muted);cursor:pointer;border:none;background:transparent;padding:4px;}
+  .icon-btn .dot{position:absolute;top:-2px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:1.5px solid var(--card);}
+  .avatar-top{width:32px;height:32px;border-radius:50%;background:var(--accent-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;cursor:pointer;}
+
+  .content{padding:28px 32px 60px;}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;flex-wrap:wrap;gap:14px;}
+  .page-head h1{font-size:26px;margin:0 0 6px;font-weight:600;}
+  .page-head p{margin:0;color:var(--text-muted);font-size:13.5px;}
+  
+  .filters{display:flex;gap:10px;}
+  .filter-select {
+    background:var(--card);border:1px solid var(--border);border-radius:9px;
+    padding:8px 14px;font-size:13px;color:var(--text);font-family:'Inter',sans-serif;
+    outline:none;cursor:pointer;box-shadow:var(--shadow);
+  }
+
+  .grid{display:grid;gap:16px;}
+  .kpi-row{grid-template-columns:repeat(5,1fr);margin-bottom:16px;}
+  .stat-row{grid-template-columns:repeat(4,1fr);margin-bottom:24px;}
+  .two-col{grid-template-columns:1.3fr 1fr;margin-bottom:24px;}
+  .two-col-even{grid-template-columns:1fr 1fr;margin-bottom:24px;}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;}
+
+  .kpi-card{display:flex;flex-direction:column;gap:14px;}
+  .kpi-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .kpi-label{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:700;max-width:110px;line-height:1.35;}
+  .kpi-badge{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .bg-accent{background:var(--accent-soft);color:var(--accent-dark);}
+  .bg-blue{background:var(--blue-bg);color:var(--blue);}
+  .bg-purple{background:var(--purple-bg);color:var(--purple);}
+  .bg-success{background:var(--success-bg);color:var(--success);}
+  .bg-warning{background:var(--warning-bg);color:var(--warning);}
+  .kpi-value{font-size:20px;font-weight:700;font-family:'Fraunces',serif;}
+  .kpi-sub{font-size:12px;color:var(--text-muted);}
+
+  .stat-card{display:flex;align-items:center;gap:14px;}
+  .stat-num{
+    width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:17px;font-family:'Fraunces',serif;flex-shrink:0;
+  }
+  .stat-text{font-size:13.5px;font-weight:600;line-height:1.3;}
+
+  .card h3{font-size:15px;margin:0 0 2px;font-weight:600;}
+  .card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  .card-head .range{font-size:12px;color:var(--text-muted);}
+
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-review{background:var(--warning-bg);color:var(--warning);}
+
+  .queue-item{
+    display:flex;align-items:center;justify-content:space-between;padding:13px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .queue-item:last-child{border-bottom:none;}
+  .queue-left{display:flex;flex-direction:column;gap:3px;}
+  .queue-dept{font-size:11px;color:var(--accent-dark);font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .queue-title{font-size:13.5px;font-weight:600;}
+  .queue-meta{font-size:11.5px;color:var(--text-muted);}
+  .queue-actions{display:flex;gap:8px;}
+  .btn{border:none;border-radius:8px;font-size:12px;font-weight:600;padding:7px 12px;cursor:pointer;}
+  .btn-approve{background:var(--success);color:#fff;}
+  .btn-reject{background:var(--card);color:var(--danger);border:1px solid var(--danger-bg);}
+
+  .activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+  .activity-item:last-child{border-bottom:none;}
+  .activity-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px;flex-shrink:0;}
+  .activity-text{font-size:13.5px;line-height:1.4;}
+  .activity-time{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+
+  .deadline-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}
+  .deadline-item:last-child{border-bottom:none;}
+  .deadline-name{font-size:13.5px;font-weight:600;}
+  .deadline-dept{font-size:11.5px;color:var(--text-muted);}
+  .deadline-date{font-size:12px;font-weight:700;color:var(--danger);background:var(--danger-bg);padding:4px 9px;border-radius:7px;}
+  .deadline-date.soon{color:var(--warning);background:var(--warning-bg);}
+
+  canvas{max-height:220px;}
+  .empty-state{font-size:13px;color:var(--text-muted);text-align:center;padding:20px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/logo-light.png" alt="Moodbooster Ground" style="height:34px;width:auto;" />
+      <div class="brand-sub" style="margin-left:2px;">Back Office</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <a class="nav-item active" href="owner-dashboard.html"><span class="ico">▦</span>Owner Dashboard</a>
+      <a class="nav-item" href="project-tracker.html"><span class="ico">▤</span>Project Tracker</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Departments</div>
+      <a class="nav-item" href="marketing.html"><span class="ico">◆</span>Marketing</a>
+      <a class="nav-item" href="finance.html"><span class="ico">●</span>Finance</a>
+      <a class="nav-item" href="gm.html"><span class="ico">▲</span>General Manager</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Management</div>
+      <a class="nav-item" href="weekly-reports.html"><span class="ico">▥</span>Weekly Reports</a>
+      <a class="nav-item" href="notifications.html"><span class="ico">◔</span>Notifications</a>
+      <a class="nav-item" href="calendar.html"><span class="ico">▦</span>Calendar</a>
+      <a class="nav-item" href="settings.html"><span class="ico">⚙</span>Settings</a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar-sm">-</div>
+      <div>
+        <div class="name">Loading...</div>
+        <div class="role">...</div>
+      </div>
+      <div class="logout" title="Logout">⇥</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">MoodBooster Ground &nbsp;›&nbsp; <b>Owner Dashboard</b></div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="current-date">-</div>
+        <button class="icon-btn" id="btn-notif" title="Notifications">🔔<span class="dot"></span></button>
+        <button class="icon-btn" id="btn-help" title="Help Center">?</button>
+        <div class="avatar-top" id="btn-profile" title="User Profile">-</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Owner Dashboard</h1>
+          <p id="welcome-message">Good morning, welcome back.</p>
+        </div>
+        <!-- Perubahan Filter Dropdown Menu Aktif -->
+        <div class="filters">
+          <select class="filter-select" id="filter-period">
+            <option value="2025-07">This Month (July 2025)</option>
+            <option value="2025-06">June 2025</option>
+            <option value="2025-05">May 2025</option>
+          </select>
+          <select class="filter-select" id="filter-department">
+            <option value="all">All Departments</option>
+            <option value="general_manager">General Manager</option>
+            <option value="marketing">Marketing</option>
+            <option value="finance">Finance</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI ROW 1 -->
+      <div class="grid kpi-row">
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Total Weekly Reports</span><span class="kpi-badge bg-accent">▥</span></div>
+          <div class="kpi-value" id="kpi-total-reports">0</div>
+          <div class="kpi-sub">This period</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Pending Approval</span><span class="kpi-badge bg-warning">◔</span></div>
+          <div class="kpi-value" id="kpi-pending-approval">0</div>
+          <div class="kpi-sub">Awaiting your review</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Revenue</span><span class="kpi-badge bg-success">Rp</span></div>
+          <div class="kpi-value" id="kpi-revenue">Rp0</div>
+          <div class="kpi-sub" id="kpi-revenue-sub">-</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Profit</span><span class="kpi-badge bg-blue">Rp</span></div>
+          <div class="kpi-value" id="kpi-profit">Rp0</div>
+          <div class="kpi-sub" id="kpi-profit-sub">-</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Marketing Budget</span><span class="kpi-badge bg-purple">Rp</span></div>
+          <div class="kpi-value" id="kpi-marketing-budget">Rp0</div>
+          <div class="kpi-sub" id="kpi-marketing-sub">-</div>
+        </div>
+      </div>
+
+      <!-- KPI ROW 2 -->
+      <div class="grid stat-row">
+        <div class="card stat-card">
+          <div class="stat-num bg-success" id="stat-completed">0</div>
+          <div class="stat-text">Completed<br>Reports</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-num" style="background:var(--danger-bg);color:var(--danger);" id="stat-overdue">0</div>
+          <div class="stat-text">Overdue<br>Reports</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-num bg-blue" id="stat-active-tasks">0</div>
+          <div class="stat-text">Total Active<br>Tasks</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-num bg-accent" id="stat-active-employees">0</div>
+          <div class="stat-text">Employees<br>with Tasks</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 1 -->
+      <div class="grid two-col">
+        <div class="card">
+          <div class="card-head"><h3>Weekly Task Completion</h3><span class="range" id="completion-range">-</span></div>
+          <canvas id="taskCompletionChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Task Distribution</h3><span class="range">By department</span></div>
+          <canvas id="taskDistChart"></canvas>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 2 -->
+      <div class="grid two-col-even">
+        <div class="card">
+          <div class="card-head"><h3>Revenue Trend</h3><span class="range" id="trend-range">-</span></div>
+          <canvas id="revenueTrendChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Budget vs. Actual</h3><span class="range" id="budget-range">-</span></div>
+          <canvas id="budgetChart"></canvas>
+        </div>
+      </div>
+
+      <!-- APPROVAL QUEUE -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-head"><h3>Approval Queue</h3><span class="range" id="queue-count">0 pending</span></div>
+        <div id="approval-queue-container">
+          <div class="empty-state">Loading pending approvals...</div>
+        </div>
+      </div>
+
+      <!-- ACTIVITIES + DEADLINES -->
+      <div class="grid two-col-even">
+        <div class="card">
+          <div class="card-head"><h3>Recent Activities</h3></div>
+          <div id="activities-container">
+            <div class="empty-state">Loading activities...</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Upcoming Deadlines</h3></div>
+          <div id="deadlines-container">
+            <div class="empty-state">Loading deadlines...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = "#8B8779";
+Chart.defaults.borderColor = "#EAE6DC";
+
+let taskCompletionChart, taskDistChart, revenueTrendChart, budgetChart;
+
+function initCharts(taskData = [0,0,0], completionLabels = [], completionData = [], trendLabels = [], revData = [], expData = [], budgetLabels = [], bData = [], aData = []) {
+  if (taskCompletionChart) taskCompletionChart.destroy();
+  if (taskDistChart) taskDistChart.destroy();
+  if (revenueTrendChart) revenueTrendChart.destroy();
+  if (budgetChart) budgetChart.destroy();
+
+  taskCompletionChart = new Chart(document.getElementById('taskCompletionChart'), {
+    type: 'bar',
+    data: { labels: completionLabels.length ? completionLabels : ['No Data'], datasets: [{ label: 'Completed Tasks', data: completionData.length ? completionData : [0], backgroundColor: '#C1703E', borderRadius: 6, maxBarThickness: 34 }] },
+    options: { plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true, grid:{color:'#F0EDE4'}}, x:{grid:{display:false}} } }
+  });
+
+  taskDistChart = new Chart(document.getElementById('taskDistChart'), {
+    type: 'doughnut',
+    data: { labels: ['General Manager','Marketing','Finance'], datasets: [{ data: taskData, backgroundColor: ['#C1703E','#4C6FBE','#3E8A5B'], borderWidth: 0 }] },
+    options: { plugins:{legend:{position:'bottom', labels:{boxWidth:10, padding:14, font:{size:11}}}} }
+  });
+
+  const idrFormat = {
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            let label = context.dataset.label || '';
+            if (label) label += ': ';
+            if (context.parsed.y !== null) label += 'Rp' + context.parsed.y.toLocaleString('id-ID');
+            return label;
+          }
+        }
+      },
+      legend:{position:'bottom', labels:{boxWidth:10,padding:14,font:{size:11}}}
+    },
+    scales:{ 
+      y:{
+        ticks: { callback: function(value) { return 'Rp' + value.toLocaleString('id-ID'); } },
+        grid:{color:'#F0EDE4'}
+      }, 
+      x:{grid:{display:false}} 
+    }
+  };
+
+  revenueTrendChart = new Chart(document.getElementById('revenueTrendChart'), {
+    type: 'line',
+    data: {
+      labels: trendLabels.length ? trendLabels : ['No Data'],
+      datasets: [
+        { label:'Revenue', data: revData.length ? revData : [0], borderColor:'#3E8A5B', backgroundColor:'rgba(62,138,91,0.08)', fill:true, tension:.35, pointRadius:3 },
+        { label:'Expenses', data: expData.length ? expData : [0], borderColor:'#C6564B', backgroundColor:'transparent', tension:.35, pointRadius:3 }
+      ]
+    },
+    options: idrFormat
+  });
+
+  budgetChart = new Chart(document.getElementById('budgetChart'), {
+    type:'bar',
+    data:{
+      labels: budgetLabels.length ? budgetLabels : ['No Data'],
+      datasets:[
+        {label:'Budget', data: bData.length ? bData : [0], backgroundColor:'#EAE6DC', borderRadius:5, maxBarThickness:22},
+        {label:'Actual', data: aData.length ? aData : [0], backgroundColor:'#3E8A5B', borderRadius:5, maxBarThickness:22}
+      ]
+    },
+    options: idrFormat
+  });
+}
+
+initCharts();
+</script>
+
+<script src="_api.js"></script>
+<script>
+if (typeof requirePageAccess === 'function') requirePageAccess('dashboard');
+if (typeof applySidebarAccess === 'function') applySidebarAccess();
+
+const today = new Date();
+document.getElementById('current-date').textContent = today.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+document.getElementById('welcome-message').textContent = `${today.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} — Welcome back.`;
+
+// 1. Logika Klik Fungsional Topbar Kanan
+document.getElementById('btn-notif').addEventListener('click', () => {
+  window.location.href = 'notifications.html';
+});
+
+document.getElementById('btn-help').addEventListener('click', () => {
+  alert('MoodBooster Ground Support Center: hubungi group operasional jika ada kendala sistem.');
+});
+
+document.getElementById('btn-profile').addEventListener('click', () => {
+  window.location.href = 'settings.html';
+});
+
+// 2. Event Listener untuk Pemfilteran Dropdown Period & Department
+document.getElementById('filter-period').addEventListener('change', loadOwnerData);
+document.getElementById('filter-department').addEventListener('change', loadOwnerData);
+
+(function(){
+  if (typeof getUser === 'function') {
+    const u = getUser();
+    if (u) {
+      document.querySelectorAll('.avatar-sm, .avatar-top').forEach(el => el.textContent = u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase());
+      const nameEl = document.querySelector('.sidebar-footer .name');
+      const roleEl = document.querySelector('.sidebar-footer .role');
+      if (nameEl) nameEl.textContent = u.name;
+      if (roleEl) roleEl.textContent = ({owner:'Administrator', general_manager:'General Manager', finance:'Finance', marketing:'Marketing'})[u.role] || u.role;
+    }
+  }
+  document.querySelector('.sidebar-footer .logout')?.addEventListener('click', () => {
+    if (typeof logout === 'function') logout();
+  });
+})();
+
+function formatRupiah(num) {
+  return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+}
+
+// 3. Modifikasi loadOwnerData untuk Membaca Nilai Filter Aktif
+async function loadOwnerData(){
+  if (typeof apiFetch !== 'function') return;
+
+  const selectedPeriod = document.getElementById('filter-period').value;
+  const selectedDept = document.getElementById('filter-department').value;
+
+  try {
+    const [gm, finance, marketing, tasksRes, reportsRes] = await Promise.all([
+      apiFetch('/kpi/general_manager?period=' + selectedPeriod).catch(() => ({kpis:[]})),
+      apiFetch('/kpi/finance?period=' + selectedPeriod).catch(() => ({kpis:[]})),
+      apiFetch('/kpi/marketing?period=' + selectedPeriod).catch(() => ({kpis:[]})),
+      apiFetch('/tasks').catch(() => ({tasks:[]})),
+      apiFetch('/reports').catch(() => ({reports:[]}))
+    ]);
+
+    const findVal = (kpis, name) => {
+      const k = kpis?.find(x => x.kpi_name === name && x.category === 'monthly');
+      return k && k.value !== null ? Number(k.value) : 0;
+    };
+
+    let revenue = findVal(finance?.kpis, 'Revenue') || 0;
+    let profit = findVal(finance?.kpis, 'Net Profit') || 0;
+    let marketingBudget = findVal(marketing?.kpis, 'Marketing Spend') || 0; 
+    let reports = reportsRes?.reports || [];
+    let tasks = tasksRes?.tasks || [];
+
+    // Filter data array berdasarkan pilihan Departemen jika bukan 'all'
+    if (selectedDept !== 'all') {
+      reports = reports.filter(r => String(r.department || '').toLowerCase().replace(' ', '_') === selectedDept);
+      tasks = tasks.filter(t => String(t.department || '').toLowerCase().replace(' ', '_') === selectedDept);
+      if (selectedDept !== 'finance') { revenue = 0; profit = 0; }
+      if (selectedDept !== 'marketing') { marketingBudget = 0; }
+    }
+
+    const pendingReports = reports.filter(r => r.status === 'submitted' || r.status === 'reviewed');
+    document.getElementById('kpi-total-reports').textContent = reports.length;
+    document.getElementById('kpi-pending-approval').textContent = pendingReports.length;
+    document.getElementById('kpi-revenue').textContent = formatRupiah(revenue);
+    document.getElementById('kpi-revenue-sub').textContent = selectedPeriod;
+    document.getElementById('kpi-profit').textContent = formatRupiah(profit);
+    document.getElementById('kpi-profit-sub').textContent = revenue ? `Margin ${((profit/revenue)*100).toFixed(1)}%` : 'Net Margin 0%';
+    document.getElementById('kpi-marketing-budget').textContent = formatRupiah(marketingBudget);
+    document.getElementById('kpi-marketing-sub').textContent = 'Current Spend';
+
+    const completedReports = reports.filter(r => r.status === 'approved').length;
+    const overdueReports = reports.filter(r => r.status === 'overdue').length; 
+    const uniqueEmployees = [...new Set(tasks.map(t => t.pic))].filter(Boolean).length;
+
+    document.getElementById('stat-completed').textContent = completedReports;
+    document.getElementById('stat-overdue').textContent = overdueReports;
+    document.getElementById('stat-active-tasks').textContent = tasks.filter(t => t.status !== 'completed').length;
+    document.getElementById('stat-active-employees').textContent = uniqueEmployees;
+
+    const queueContainer = document.getElementById('approval-queue-container');
+    document.getElementById('queue-count').textContent = `${pendingReports.length} pending`;
+    
+    if (pendingReports.length === 0) {
+      queueContainer.innerHTML = '<div class="empty-state">No reports requiring approval.</div>';
+    } else {
+      queueContainer.innerHTML = '';
+      pendingReports.forEach(report => {
+        const item = document.createElement('div');
+        item.className = 'queue-item';
+        item.innerHTML = `
+          <div class="queue-left">
+            <span class="queue-dept">${report.department || 'General'}</span>
+            <span class="queue-title">${report.title || 'Weekly Report'}</span>
+            <span class="queue-meta">PIC: ${report.author || 'Staff'} · Submitted ${report.submitted_at || selectedPeriod}</span>
+          </div>
+          <div class="queue-actions">
+            <span class="badge badge-review" style="margin-right:6px;">${report.status}</span>
+            <button class="btn btn-approve" onclick="handleAction(${report.id}, 'approve')">Approve</button>
+            <button class="btn btn-reject" onclick="handleAction(${report.id}, 'reject')">Reject</button>
+          </div>
+        `;
+        queueContainer.appendChild(item);
+      });
+    }
+
+    const activitiesContainer = document.getElementById('activities-container');
+    if (tasks.length > 0) {
+      activitiesContainer.innerHTML = '';
+      tasks.slice(0, 4).forEach(t => {
+        activitiesContainer.innerHTML += `
+          <div class="activity-item">
+            <div class="activity-dot"></div>
+            <div>
+              <div class="activity-text"><b>${t.pic || 'Staff'}</b> updated task: "${t.title || 'Task Update'}"</div>
+              <div class="activity-time">Status: ${t.status}</div>
+            </div>
+          </div>`;
+      });
+    } else {
+      activitiesContainer.innerHTML = '<div class="empty-state">No recent activity.</div>';
+    }
+
+    const deadlinesContainer = document.getElementById('deadlines-container');
+    const incompleteTasks = tasks.filter(t => t.status !== 'completed' && t.due_date);
+    if (incompleteTasks.length > 0) {
+      deadlinesContainer.innerHTML = '';
+      incompleteTasks.slice(0, 4).forEach(t => {
+        deadlinesContainer.innerHTML += `
+          <div class="deadline-item">
+            <div>
+              <div class="deadline-name">${t.title}</div>
+              <div class="deadline-dept">${t.department || 'General'}</div>
+            </div>
+            <span class="deadline-date soon">${t.due_date}</span>
+          </div>`;
+      });
+    } else {
+      deadlinesContainer.innerHTML = '<div class="empty-state">No upcoming deadlines.</div>';
+    }
+
+    let gmCount = 0, mktCount = 0, finCount = 0;
+    tasks.forEach(t => {
+      const dept = String(t.department || '').toLowerCase();
+      if (dept.includes('gm') || dept.includes('general')) gmCount++;
+      else if (dept.includes('marketing') || dept.includes('mkt')) mktCount++;
+      else if (dept.includes('finance') || dept.includes('fin')) finCount++;
+    });
+
+    document.getElementById('completion-range').textContent = 'Live tracking';
+    document.getElementById('trend-range').textContent = 'Current Period';
+    document.getElementById('budget-range').textContent = 'Budget allocation';
+
+    initCharts(
+      [gmCount || 1, mktCount || 1, finCount || 1], 
+      ['Active Tasks', 'Reports Submitted', 'Approved'], 
+      [tasks.length, reports.length, completedReports],
+      [selectedPeriod], 
+      [revenue], 
+      [revenue - profit],
+      ['Marketing', 'Operational'], 
+      [marketingBudget * 1.2, revenue * 0.7], 
+      [marketingBudget, revenue - profit]
+    );
+
+  } catch (err) {
+    console.error('Error fetching data from API:', err);
+  }
+}
+
+async function handleAction(reportId, action) {
+  if(confirm(`Are you sure you want to ${action} this report?`)) {
+    try {
+      await apiFetch(`/reports/${reportId}/${action}`, { method: 'POST' });
+      loadOwnerData(); 
+    } catch(err) {
+      alert('Action failed: ' + err.message);
+    }
+  }
+}
+
+loadOwnerData();
+</script>
+</body>
+</html>

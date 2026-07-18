@@ -1,0 +1,34 @@
+{
+  "name": "moodboosterground-backend",
+  "version": "1.0.0",
+  "description": "Local backend for MoodBooster Ground Back Office Management System",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node db/seed.js",
+    "create-owner": "node tools/create-owner.js",
+    "reset-owner": "node tools/reset-owner.js",
+    "show-users": "node tools/show-users.js",
+    "clear-users": "node tools/clear-users.js",
+    "reset-db": "node tools/reset-database.js",
+    "seed-all": "node tools/seed-all.js",
+    "reset-kpi": "node tools/reset-kpi.js",
+    "clear-tasks": "node tools/clear-tasks.js",
+    "clear-reports": "node tools/clear-reports.js",
+    "clear-notifications": "node tools/clear-notifications.js",
+    "backup-db": "node tools/backup-db.js",
+    "restore-db": "node tools/restore-db.js",
+    "generate-demo": "node tools/generate-demo.js",
+    "health-check": "node tools/health-check.js",
+    "reset-system": "node tools/reset-system.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

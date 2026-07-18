@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MoodBooster Ground — Notifications</title>
+<link rel="icon" type="image/png" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+
+:root{
+  --bg:#F7F0E8; --sidebar:#28140A; --sidebar-hover:#3A2013; --sidebar-active:#46281A;
+  --sidebar-text:#D8C9BE; --sidebar-text-dim:#A89583;
+  --accent:#73050A; --accent-dark:#5A0408; --accent-soft:#F1DBDA;
+  --card:#FAF6F1; --border:#E4DCD3; --text:#0F0A05; --text-muted:#7B726C;
+  --success:#3E8A5B; --success-bg:#E1F1E4; --warning:#C98A2E; --warning-bg:#FBEACB;
+  --danger:#73050A; --danger-bg:#F1DBDA; --blue:#4C6FBE; --blue-bg:#E4E9F8;
+  --purple:#8763B8; --purple-bg:#EBE3F5; --radius:14px;
+  --shadow:0 1px 2px rgba(30,25,15,0.04),0 6px 20px rgba(30,25,15,0.05);
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+h1,h2,h3,.serif{font-family:'Fraunces',serif;}
+a{text-decoration:none;color:inherit;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:258px;flex-shrink:0;background:var(--sidebar);display:flex;flex-direction:column;padding:22px 16px;}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px 8px;}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.brand-name{color:#fff;font-weight:600;font-size:14.5px;line-height:1.2;}
+.brand-sub{color:var(--sidebar-text-dim);font-size:11.5px;margin-top:2px;}
+.nav-group{margin-top:14px;}
+.nav-label{font-size:10.5px;letter-spacing:.08em;color:var(--sidebar-text-dim);text-transform:uppercase;padding:0 10px;margin-bottom:6px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--sidebar-text);font-size:13.5px;font-weight:500;margin-bottom:2px;cursor:pointer;}
+.nav-item .ico{width:17px;text-align:center;font-size:14px;opacity:.9;}
+.nav-item:hover{background:var(--sidebar-hover);color:#fff;}
+.nav-item.active{background:var(--sidebar-active);color:#fff;box-shadow:inset 3px 0 0 var(--accent);}
+.nav-item.active .ico{color:var(--accent);}
+.sidebar-footer{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 4px;border-top:1px solid rgba(255,255,255,0.06);padding-top:16px;}
+.avatar-sm{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12.5px;flex-shrink:0;}
+.sidebar-footer .name{color:#fff;font-size:13px;font-weight:600;}
+.sidebar-footer .role{color:var(--sidebar-text-dim);font-size:11px;}
+.sidebar-footer .logout{margin-left:auto;color:var(--sidebar-text-dim);font-size:15px;}
+.main{flex:1;min-width:0;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:var(--card);border-bottom:1px solid var(--border);}
+.breadcrumb{font-size:13.5px;color:var(--text-muted);}
+.breadcrumb b{color:var(--text);font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:18px;}
+.topbar-date{font-size:13px;color:var(--text-muted);}
+.icon-btn{position:relative;font-size:16px;color:var(--text-muted);cursor:pointer;}
+.icon-btn .dot{position:absolute;top:-2px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:1.5px solid var(--card);}
+.avatar-top{width:32px;height:32px;border-radius:50%;background:var(--accent-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;}
+.content{padding:28px 32px 60px;}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:14px;}
+.page-head h1{font-size:26px;margin:0 0 6px;font-weight:600;}
+.page-head p{margin:0;color:var(--text-muted);font-size:13.5px;}
+.btn{border:none;border-radius:8px;font-size:12.5px;font-weight:600;padding:9px 15px;cursor:pointer;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-outline{background:var(--card);border:1px solid var(--border);color:var(--text);}
+.grid{display:grid;gap:16px;}
+.kpi-row4{grid-template-columns:repeat(4,1fr);margin-bottom:16px;}
+.kpi-row6{grid-template-columns:repeat(6,1fr);margin-bottom:20px;}
+.two-col{grid-template-columns:1.3fr 1fr;margin-bottom:24px;}
+.two-col-even{grid-template-columns:1fr 1fr;margin-bottom:24px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;}
+.kpi-card{display:flex;flex-direction:column;gap:14px;}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.kpi-label{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:700;max-width:120px;line-height:1.35;}
+.kpi-badge{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.bg-accent{background:var(--accent-soft);color:var(--accent-dark);}
+.bg-blue{background:var(--blue-bg);color:var(--blue);}
+.bg-purple{background:var(--purple-bg);color:var(--purple);}
+.bg-success{background:var(--success-bg);color:var(--success);}
+.bg-warning{background:var(--warning-bg);color:var(--warning);}
+.bg-danger{background:var(--danger-bg);color:var(--danger);}
+.kpi-value{font-size:22px;font-weight:700;font-family:'Fraunces',serif;}
+.kpi-sub{font-size:12px;color:var(--text-muted);}
+.kpi-delta{font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;}
+.up{color:var(--success);} .down{color:var(--danger);}
+.card h3{font-size:15px;margin:0 0 2px;font-weight:600;}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+.card-head .range{font-size:12px;color:var(--text-muted);}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.badge-approved{background:var(--success-bg);color:var(--success);}
+.badge-review{background:var(--warning-bg);color:var(--warning);}
+.badge-overdue{background:var(--danger-bg);color:var(--danger);}
+.badge-draft{background:#EDEBE3;color:var(--text-muted);}
+.badge-owner{background:var(--purple-bg);color:var(--purple);}
+.badge-gm{background:var(--blue-bg);color:var(--blue);}
+.badge-finance{background:var(--success-bg);color:var(--success);}
+.badge-marketing{background:var(--accent-soft);color:var(--accent-dark);}
+table{width:100%;border-collapse:collapse;}
+thead th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);font-weight:700;padding:13px 16px;border-bottom:1px solid var(--border);background:#FAF8F3;white-space:nowrap;}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+.table-card{padding:0;overflow:hidden;}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.search{flex:1;min-width:220px;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 14px;font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:8px;}
+.search input{border:none;outline:none;background:transparent;font-size:13px;font-family:'Inter',sans-serif;color:var(--text);width:100%;}
+.filter-pill{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:9px 14px;font-size:13px;color:var(--text);white-space:nowrap;cursor:pointer;}
+.progress-wrap{display:flex;align-items:center;gap:8px;}
+.progress-bar{width:70px;height:6px;border-radius:4px;background:var(--border);overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:4px;}
+.progress-pct{font-size:11.5px;color:var(--text-muted);font-weight:600;width:30px;}
+.avatar-row{display:flex;align-items:center;gap:8px;}
+.pic-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tab-bar{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:22px;}
+.tab{padding:11px 16px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;}
+.tab.active{color:var(--accent-dark);border-bottom-color:var(--accent);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+.form-row input, .form-row select{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:9px;font-size:13.5px;font-family:'Inter',sans-serif;color:var(--text);background:#FAF8F3;}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-title{font-size:13.5px;font-weight:600;}
+.toggle-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.switch{width:40px;height:22px;border-radius:20px;background:var(--border);position:relative;cursor:pointer;flex-shrink:0;}
+.switch.on{background:var(--accent);}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;}
+.switch.on::after{left:20px;}
+.notif-item{display:flex;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);align-items:flex-start;}
+.notif-item:last-child{border-bottom:none;}
+.notif-item.unread{background:#FBF7F1;}
+.notif-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.notif-text{font-size:13.5px;line-height:1.4;}
+.notif-time{font-size:11.5px;color:var(--text-muted);margin-top:3px;}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px;flex-shrink:0;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cal-head{background:#FAF8F3;text-align:center;font-size:11px;font-weight:700;color:var(--text-muted);padding:10px 0;text-transform:uppercase;letter-spacing:.04em;}
+.cal-cell{background:var(--card);min-height:96px;padding:8px;font-size:12px;color:var(--text-muted);position:relative;}
+.cal-cell .daynum{font-size:12.5px;font-weight:600;color:var(--text);}
+.cal-cell.today{background:var(--accent-soft);}
+.cal-event{margin-top:5px;font-size:10.5px;padding:2px 6px;border-radius:5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ev-marketing{background:var(--accent-soft);color:var(--accent-dark);}
+.ev-finance{background:var(--success-bg);color:var(--success);}
+.ev-gm{background:var(--blue-bg);color:var(--blue);}
+.ev-deadline{background:var(--danger-bg);color:var(--danger);}
+canvas{max-height:220px;}
+
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/logo-light.png" alt="Moodbooster Ground" style="height:34px;width:auto;" />
+      <div class="brand-sub" style="margin-left:2px;">Back Office</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Overview</div>
+      <a class="nav-item" href="owner-dashboard.html" data-nav="dashboard"><span class="ico">▦</span>Owner Dashboard</a>
+      <a class="nav-item" href="project-tracker.html" data-nav="tracker"><span class="ico">▤</span>Project Tracker</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Departments</div>
+      <a class="nav-item" href="marketing.html" data-nav="marketing"><span class="ico">◆</span>Marketing</a>
+      <a class="nav-item" href="finance.html" data-nav="finance"><span class="ico">●</span>Finance</a>
+      <a class="nav-item" href="gm.html" data-nav="gm"><span class="ico">▲</span>General Manager</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Management</div>
+      <a class="nav-item" href="weekly-reports.html" data-nav="reports"><span class="ico">▥</span>Weekly Reports</a>
+      <a class="nav-item active" href="notifications.html" data-nav="notif"><span class="ico">◔</span>Notifications</a>
+      <a class="nav-item" href="calendar.html" data-nav="calendar"><span class="ico">▦</span>Calendar</a>
+      <a class="nav-item" href="settings.html" data-nav="settings"><span class="ico">⚙</span>Settings</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="avatar-sm">MO</div>
+      <div>
+        <div class="name">MB Owner</div>
+        <div class="role">Administrator</div>
+      </div>
+      <div class="logout">⇥</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="topbar">
+      <div class="breadcrumb">MoodBooster Ground &nbsp;›&nbsp; <b>Notifications</b></div>
+      <div class="topbar-right">
+        <div class="topbar-date">Mon, 14 July 2025</div>
+        <div class="icon-btn">🔔<span class="dot"></span></div>
+        <div class="icon-btn">?</div>
+        <div class="avatar-top">MO</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>Notification Center</h1>
+          <p>Deadlines, approvals, and department activity in one place.</p>
+        </div>
+        <button class="btn btn-outline">Mark all as read</button>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab active">All (9)</div>
+        <div class="tab">Unread (4)</div>
+        <div class="tab">Approvals</div>
+        <div class="tab">Deadlines</div>
+        <div class="tab">Budget</div>
+      </div>
+
+      <div class="card" style="padding:0;" id="notifList"></div>
+
+    </div>
+  </main>
+</div>
+
+
+<script src="_api.js"></script>
+<script>
+requirePageAccess('notif');
+  applySidebarAccess();
+(function(){
+  const u = getUser();
+  if (u) {
+    document.querySelectorAll('.avatar-sm, .avatar-top').forEach(el => el.textContent = u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase());
+    const nameEl = document.querySelector('.sidebar-footer .name');
+    const roleEl = document.querySelector('.sidebar-footer .role');
+    if (nameEl) nameEl.textContent = u.name;
+    if (roleEl) roleEl.textContent = ({owner:'Administrator', general_manager:'General Manager', finance:'Finance', marketing:'Marketing'})[u.role] || u.role;
+  }
+  document.querySelector('.sidebar-footer .logout')?.addEventListener('click', logout);
+})();
+
+const NOTIF_ICON = {
+  deadline: {icon:'⏰', cls:'bg-danger'}, overdue: {icon:'✕', cls:'bg-danger'},
+  budget: {icon:'$', cls:'bg-warning'}, report_submitted: {icon:'▥', cls:'bg-blue'},
+  approval: {icon:'✓', cls:'bg-success'}, revision: {icon:'↺', cls:'bg-accent'}
+};
+const SAMPLE_NOTIFS = [
+  {type:'deadline', message:'Weekly Marketing Report is due in 4 hours.', is_read:0, created_at:'Today, 10:20 AM'},
+  {type:'overdue', message:'Weekly Marketing Report (Week 28) has passed its deadline.', is_read:0, created_at:'Today, 9:00 AM'},
+  {type:'budget', message:'Equipment expenses passed 90% of monthly budget.', is_read:0, created_at:'Yesterday, 4:12 PM'},
+  {type:'report_submitted', message:'Ahmad Fadli submitted Q3 Budget Planning for review.', is_read:0, created_at:'Jul 12, 3:45 PM'},
+  {type:'approval', message:'Monthly Financial Report (June) was approved.', is_read:1, created_at:'Jul 9, 5:10 PM'},
+];
+
+async function loadNotifications(){
+  let items = SAMPLE_NOTIFS;
+  try {
+    const res = await apiFetch('/notifications');
+    if (res.notifications && res.notifications.length) items = res.notifications;
+  } catch (err) { console.warn('Gagal ambil notifikasi, pakai contoh:', err.message); }
+
+  const list = document.getElementById('notifList');
+  list.innerHTML = items.map(n => {
+    const meta = NOTIF_ICON[n.type] || {icon:'●', cls:'bg-accent'};
+    return `<div class="notif-item ${n.is_read ? '' : 'unread'}">
+      <div class="notif-icon ${meta.cls}">${meta.icon}</div>
+      <div style="flex:1;"><div class="notif-text">${n.message}</div><div class="notif-time">${n.created_at}</div></div>
+      ${n.is_read ? '' : '<div class="notif-dot"></div>'}
+    </div>`;
+  }).join('');
+}
+loadNotifications();
+</script>
+</body>
+</html>
