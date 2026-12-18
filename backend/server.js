@@ -21,6 +21,8 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/rw-kas', require('./rwKasRoutes'));
+require('./rwKasSync').startKasSync(require('./db'));
 
 // Serve the frontend HTML files directly, so the whole app runs from one server (http://localhost:4000)
 app.use(express.static(require('path').join(__dirname, '..', 'frontend')));
